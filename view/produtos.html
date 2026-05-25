@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Produtos - Logística</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Automação de Processos Logísticos</h1>
+            <button id="btn-carregar">Atualizar Dados</button>
+        </header>
+
+        <div class="table-container">
+            <div id="status"></div>
+            <table id="tabela-produtos" style="display: none;">
+                <thead>
+                    <tr id="cabecalho-tabela">
+                        </tr>
+                </thead>
+                <tbody id="corpo-tabela">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000/csv"; 
+
+        document.getElementById('btn-carregar').addEventListener('click', buscarDados);
+
+        async function buscarDados() {
+            const statusDiv = document.getElementById('status');
+            const tabela = document.getElementById('tabela-produtos');   
+            const cabecalho = document.getElementById('cabecalho-tabela');
+            const corpo = document.getElementById('corpo-tabela');
+
+            statusDiv.className = "loading";
+            statusDiv.innerText = "Carregando dados do servidor...";
+            tabela.style.display = "none";
+            corpo.innerHTML = "";
+            cabecalho.innerHTML = "";
+
+            try {
+                const resposta = await fetch(API_URL);
+                
+                if (!resposta.ok) {
+                    throw new Error("Erro ao buscar dados do servidor.");
+                }
+
+                const dados = await resposta.json();
+                
+                const listaProdutos = dados.csv;
+
+                if (!listaProdutos || listaProdutos.length === 0) {
+                    statusDiv.className = "error";
+                    statusDiv.innerText = "Nenhum produto encontrado.";
+                    return;
+                }
+
+                const colunas = Object.keys(listaProdutos[0]);
+                colunas.forEach(coluna => {
+                    const th = document.createElement('th');
+                    th.innerText = coluna.toUpperCase();
+                    cabecalho.appendChild(th);
+                });
+
+                listaProdutos.forEach(produto => {
+                    const tr = document.createElement('tr');
+                    
+                    colunas.forEach(coluna => {
+                        const td = document.createElement('td');
+                        td.innerText = produto[coluna];
+                        tr.appendChild(td);
+                    });
+
+                    corpo.appendChild(tr);
+                });
+
+                statusDiv.innerText = "";
+                tabela.style.display = "table";
+
+            } catch (erro) {
+                statusDiv.className = "error";
+                statusDiv.innerText = `Erro: ${erro.message}. Verifique se a API está rodando.`;
+            }
+        }
+        buscarDados();
+    </script>
+</body>
+</html>
