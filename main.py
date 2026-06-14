@@ -14,9 +14,5 @@ app.add_middleware(
 
 @app.get("/")
 def health():
-    return {"message": ""}
+    return {"message": "Hello World!"}
 
-@app.get("/csv")
-def read_csv():
-
-    return read_data()
