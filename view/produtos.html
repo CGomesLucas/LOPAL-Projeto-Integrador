@@ -2,93 +2,57 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Produtos - Logística</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Controle de Estoque</title>
 </head>
 <body>
-
-    <div class="container">
-        <header>
-            <h1>Automação de Processos Logísticos</h1>
-            <button id="btn-carregar">Atualizar Dados</button>
-        </header>
-
-        <div class="table-container">
-            <div id="status"></div>
-            <table id="tabela-produtos" style="display: none;">
-                <thead>
-                    <tr id="cabecalho-tabela">
-                        </tr>
-                </thead>
-                <tbody id="corpo-tabela">
-                    </tbody>
-            </table>
-        </div>
-    </div>
+    <h1>Produtos em Estoque</h1>
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Produto</th>
+                <th>Qtde Disponível</th>
+                <th>Qtde Reservada</th>
+                <th>Preço Unitário</th>
+                <th>Valor Total Disponível</th>
+            </tr>
+        </thead>
+        <tbody id="tabela-produtos">
+            </tbody>
+    </table>
 
     <script>
-        const API_URL = "http://127.0.0.1:8000/csv"; 
+        const API_URL = 'http://127.0.0.1:8000/produtos'; 
 
-        document.getElementById('btn-carregar').addEventListener('click', buscarDados);
-
-        async function buscarDados() {
-            const statusDiv = document.getElementById('status');
-            const tabela = document.getElementById('tabela-produtos');   
-            const cabecalho = document.getElementById('cabecalho-tabela');
-            const corpo = document.getElementById('corpo-tabela');
-
-            statusDiv.className = "loading";
-            statusDiv.innerText = "Carregando dados do servidor...";
-            tabela.style.display = "none";
-            corpo.innerHTML = "";
-            cabecalho.innerHTML = "";
-
+        async function carregarDados() {
             try {
-                const resposta = await fetch(API_URL);
-                
-                if (!resposta.ok) {
-                    throw new Error("Erro ao buscar dados do servidor.");
-                }
+                const response = await fetch(API_URL);
+                const produtos = await response.json();
 
-                const dados = await resposta.json();
-                
-                const listaProdutos = dados.csv;
+                const tbody = document.getElementById('tabela-produtos');
+                tbody.innerHTML = '';
 
-                if (!listaProdutos || listaProdutos.length === 0) {
-                    statusDiv.className = "error";
-                    statusDiv.innerText = "Nenhum produto encontrado.";
-                    return;
-                }
+                produtos.forEach(prod => {
+                    const valorTotalDisponivel = prod.Qtde_Disponivel * prod.Preco;
 
-                const colunas = Object.keys(listaProdutos[0]);
-                colunas.forEach(coluna => {
-                    const th = document.createElement('th');
-                    th.innerText = coluna.toUpperCase();
-                    cabecalho.appendChild(th);
+                    const row = `
+                        <tr>
+                            <td>${prod.Codigo}</td>
+                            <td>${prod.Produto}</td>
+                            <td>${prod.Qtde_Disponivel}</td>
+                            <td>${prod.Qtde_Reservada}</td>
+                            <td>R$ ${prod.Preco.toFixed(2)}</td>
+                            <td>R$ ${valorTotalDisponivel.toFixed(2)}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
                 });
-
-                listaProdutos.forEach(produto => {
-                    const tr = document.createElement('tr');
-                    
-                    colunas.forEach(coluna => {
-                        const td = document.createElement('td');
-                        td.innerText = produto[coluna];
-                        tr.appendChild(td);
-                    });
-
-                    corpo.appendChild(tr);
-                });
-
-                statusDiv.innerText = "";
-                tabela.style.display = "table";
-
-            } catch (erro) {
-                statusDiv.className = "error";
-                statusDiv.innerText = `Erro: ${erro.message}. Verifique se a API está rodando.`;
+            } catch (error) {
+                console.error("Erro ao carregar dados da API:", error);
             }
         }
-        buscarDados();
+
+        window.onload = carregarDados;
     </script>
 </body>
 </html>

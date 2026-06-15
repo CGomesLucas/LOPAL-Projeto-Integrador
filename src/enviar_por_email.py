@@ -7,13 +7,13 @@ import os
 from limpar_dados import LimparDados
 
 def enviar_email_com_anexo():
-    seu_email = "cruzlucasads1@gmail.com"
-    sua_senha_de_app = "doct fqme lwzq zyrn"
+    meu_email = "cruzlucasads1@gmail.com"
+    minha_senha_app = "ccpt vmrk kvzw nwae"
     email_destino = "cruzlucasads1@gmail.com"
     caminho_arquivo = "data_relatorio/Relatorio_Produtos_Limpos.xlsx"
     
     msg = MIMEMultipart()
-    msg['From'] = seu_email
+    msg['From'] = meu_email
     msg['To'] = email_destino
     msg['Subject'] = "Relatório de Automação de Processos Logísticos Atualizado"
     
@@ -33,10 +33,10 @@ def enviar_email_com_anexo():
         return
 
     try:
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.starttls()
-        server.login(seu_email, sua_senha_de_app)
-        server.sendmail(seu_email, email_destino, msg.as_string())
+        server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
+
+        server.login(meu_email, minha_senha_app)
+        server.sendmail(meu_email, email_destino, msg.as_string())
         server.quit()
         print("E-mail enviado com sucesso!")
     except Exception as e:
